@@ -110,7 +110,7 @@ PR opened on GitHub
 **Accounts / keys**
 
 - [ ] GitHub OAuth App (created in Phase 3)
-- [ ] An LLM API key (Anthropic or OpenAI) — or use Amazon Bedrock on AWS
+- [ ] An OpenAI API key — or use Amazon Bedrock on AWS
 - [ ] Inngest account (free tier) — for production
 - [ ] AWS account + a domain name (Route 53 or any DNS provider)
 
@@ -142,7 +142,7 @@ npm i -D prisma@7 @types/pg
 npm i better-auth @better-auth/prisma-adapter
 
 # GitHub, AI, jobs
-npm i octokit ai @ai-sdk/anthropic inngest
+npm i octokit ai @ai-sdk/openai inngest
 
 # Testing
 npm i -D vitest
@@ -231,8 +231,8 @@ GITHUB_WEBHOOK_SECRET=""         # openssl rand -hex 32
 GITHUB_WEBHOOK_URL=""            # dev: your smee.io URL | prod: https://your-domain/api/webhooks/github
 
 # AI
-ANTHROPIC_API_KEY=""
-AI_MODEL="claude-sonnet-5-5"
+OPENAI_API_KEY=""
+OPENAI_MODEL="gpt-6.2-sol"
 
 # Inngest (production only; local dev uses INNGEST_DEV=1)
 INNGEST_DEV="1"
@@ -258,7 +258,7 @@ const schema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1),
   GITHUB_WEBHOOK_SECRET: z.string().min(20),
   GITHUB_WEBHOOK_URL: z.string().min(1),
-  AI_MODEL: z.string().default("claude-sonnet-5-5"),
+  OPENAI_MODEL: z.string().default("gpt-6.2-sol"),
   REDIS_URL: z.string().optional(),
 });
 
@@ -1056,7 +1056,7 @@ describe("patchForAI", () => {
 
 ```ts
 import { generateText, Output } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
+import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 import { patchForAI } from "./diff";
 import { env } from "@/lib/env";
@@ -1108,7 +1108,7 @@ export async function reviewChunk(files: ReviewFile[]) {
   const prompt = prepared.map((p) => `### File: ${p.file.filename}\n${p.text}`).join("\n\n");
 
   const { output } = await generateText({
-    model: anthropic(env.AI_MODEL),
+    model: openai(env.OPENAI_MODEL),
     system: SYSTEM,
     prompt,
     output: Output.object({ schema: ReviewSchema }),
@@ -1122,7 +1122,7 @@ export async function reviewChunk(files: ReviewFile[]) {
 }
 ```
 
-> 💡 **Running on AWS?** You can swap to Amazon Bedrock (`@ai-sdk/amazon-bedrock`) and authenticate via the ECS task role — no API key to store. Or use `@ai-sdk/openai`. Only the `model:` line changes.
+> 💡 **Running on AWS?** You can swap to Amazon Bedrock (`@ai-sdk/amazon-bedrock`) and authenticate via the ECS task role — no API key to store. Only the `model:` line changes.
 
 ### 7.3 Risk score (simple, explainable)
 
@@ -1788,7 +1788,7 @@ Create one secret `pr-reviewer/prod` (type: "Other", key/value):
 
 ```
 DATABASE_URL, BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
-GITHUB_WEBHOOK_SECRET, ANTHROPIC_API_KEY, INNGEST_EVENT_KEY, INNGEST_SIGNING_KEY
+GITHUB_WEBHOOK_SECRET, OPENAI_API_KEY, INNGEST_EVENT_KEY, INNGEST_SIGNING_KEY
 ```
 
 ECS injects them as env vars at container start. Secrets never appear in GitHub, images, or task definitions.
@@ -1851,7 +1851,7 @@ DNS: create an `A` (alias) record `reviewer.yourdomain.com` → the ALB.
         { "name": "APP_URL", "value": "https://reviewer.yourdomain.com" },
         { "name": "BETTER_AUTH_URL", "value": "https://reviewer.yourdomain.com" },
         { "name": "GITHUB_WEBHOOK_URL", "value": "https://reviewer.yourdomain.com/api/webhooks/github" },
-        { "name": "AI_MODEL", "value": "claude-sonnet-5-5" }
+        { "name": "OPENAI_MODEL", "value": "gpt-6.2-sol" }
       ],
       "secrets": [
         { "name": "DATABASE_URL",          "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:DATABASE_URL::" },
@@ -1859,7 +1859,7 @@ DNS: create an `A` (alias) record `reviewer.yourdomain.com` → the ALB.
         { "name": "GITHUB_CLIENT_ID",      "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:GITHUB_CLIENT_ID::" },
         { "name": "GITHUB_CLIENT_SECRET",  "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:GITHUB_CLIENT_SECRET::" },
         { "name": "GITHUB_WEBHOOK_SECRET", "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:GITHUB_WEBHOOK_SECRET::" },
-        { "name": "ANTHROPIC_API_KEY",     "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:ANTHROPIC_API_KEY::" },
+        { "name": "OPENAI_API_KEY",     "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:OPENAI_API_KEY::" },
         { "name": "INNGEST_EVENT_KEY",     "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:INNGEST_EVENT_KEY::" },
         { "name": "INNGEST_SIGNING_KEY",   "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:pr-reviewer/prod-AbCdEf:INNGEST_SIGNING_KEY::" }
       ],
