@@ -1,0 +1,42 @@
+name: falcon-full
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: falcon
+      POSTGRES_PASSWORD: falcon
+      POSTGRES_DB: falcon
+    volumes:
+      - pgdata_full:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U falcon -d falcon"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build: { context: ., target: migrator }
+    environment:
+      DATABASE_URL: postgresql://falcon:falcon@db:5432/falcon
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    env_file: .env.docker.local
+    environment:
+      DATABASE_URL: postgresql://falcon:falcon@db:5432/falcon
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  nginx:
+    build: ./nginx
+    environment:
+      UPSTREAM: app:3000
+    ports: ["8080:80"]
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  pgdata_full:
