@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/api/inngest": ["./src/skills/**/*.md"],
+  },
   experimental: {
     agentFeedback: true,
   },
