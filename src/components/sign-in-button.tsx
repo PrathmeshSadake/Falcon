@@ -1,10 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
 export function SignInButton() {
   const errorId = useId();
+  const session = authClient.useSession();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
 
   async function signIn() {
@@ -18,6 +20,16 @@ export function SignInButton() {
     } catch {
       setStatus("error");
     }
+  }
+
+  if (session.data) {
+    return (
+      <span className="signin">
+        <Link className="btn" href="/dashboard">
+          Open dashboard
+        </Link>
+      </span>
+    );
   }
 
   return (

@@ -95,12 +95,19 @@ export default function Home() {
                 <p>When a pull request is opened or updated.</p>
               </div>
               <div>
-                <h3>Where do reviews live?</h3>
-                <p>In your Postgres database, then on GitHub.</p>
+                <h3>Can it check a whole repository?</h3>
+                <p>
+                  Yes. Connect a repository and Falcon scans its code,
+                  dependencies and secrets, then lists each issue with a level.
+                </p>
               </div>
               <div>
-                <h3>Which job runs?</h3>
-                <p className="job__name">github/pr.review.requested</p>
+                <h3>Do I have to wait for a scan?</h3>
+                <p>No. It runs in the background. Close the page and come back.</p>
+              </div>
+              <div>
+                <h3>Where do reviews live?</h3>
+                <p>In your Postgres database, then on GitHub.</p>
               </div>
             </div>
           </div>
@@ -110,7 +117,7 @@ export default function Home() {
         <div className="container footer__grid">
           <div>
             <p className="footer__mark">Falcon</p>
-            <p>AI pull request reviewer for GitHub.</p>
+            <p>AI pull request reviews and security scans for GitHub.</p>
           </div>
           <nav aria-label="Footer">
             <a href="#review">The diff</a>
