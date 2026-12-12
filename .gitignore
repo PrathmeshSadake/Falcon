@@ -10,6 +10,11 @@
 !.yarn/releases
 !.yarn/versions
 
+
+/src/generated/
+.env
+.env*.local
+
 # testing
 /coverage
 
