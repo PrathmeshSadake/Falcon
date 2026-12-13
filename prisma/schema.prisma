@@ -12,6 +12,21 @@ datasource db {
   provider = "postgresql"
 }
 
+enum e_review_status {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum e_severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+
 model user {
   id            String    @id
   name          String
@@ -22,6 +37,7 @@ model user {
   updatedAt     DateTime  @updatedAt
   sessions      session[]
   accounts      account[]
+  repositories repository[]
 
   @@unique([email])
   @@map("user")
@@ -73,4 +89,87 @@ model verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+
+
+model repository {
+  id             String        @id @default(cuid())
+  githubId       BigInt        @unique
+  owner          String
+  name           String
+  fullName       String
+  private        Boolean       @default(false)
+  webhookId      BigInt?
+  disconnectedAt DateTime?     // soft delete — we never hard-delete user data
+  userId         String
+  user           user          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pullRequests   pull_request[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId])
+}
+
+model pull_request {
+  id           String     @id @default(cuid())
+  githubId     BigInt     @unique
+  number       Int
+  title        String
+  author       String
+  state        String     // open | closed
+  draft        Boolean    @default(false)
+  headSha      String
+  baseRef      String
+  headRef      String
+  htmlUrl      String
+  riskScore    Int?       // latest score, denormalized for fast lists
+  repositoryId String
+  repository   repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  reviews      review[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([repositoryId, number])
+  @@index([repositoryId, state])
+}
+
+model review {
+  id             String        @id @default(cuid())
+  pullRequestId  String
+  pullRequest    pull_request   @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  commitSha      String
+  status         e_review_status  @default(PENDING)
+  summary        String?
+  riskScore      Int?
+  error          String?
+  githubReviewId BigInt?
+  issues         review_issue[]
+  createdAt      DateTime      @default(now())
+  completedAt    DateTime?
+
+  @@unique([pullRequestId, commitSha])   // one review per commit = idempotent jobs
+  @@index([pullRequestId, createdAt])
+} 
+
+model review_issue {
+  id           String   @id @default(cuid())
+  reviewId     String
+  review       review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  filePath     String
+  line         Int
+  severity     e_severity
+  category     String   // bug | security | performance | maintainability
+  title        String
+  explanation  String
+  suggestedFix String?
+
+  @@index([reviewId])
+}
+
+model webhook_delivery {
+  id          String    @id          // GitHub's X-GitHub-Delivery header
+  event       String
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
 }
