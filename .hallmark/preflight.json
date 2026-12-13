@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-13",
+  "findings": {
+    "fonts": "Inter via next/font on the root layout, shadcn sans token (src/app/layout.tsx)",
+    "palette": "shadcn OKLCH neutrals in src/app/globals.css :root",
+    "motion": "tw-animate-css, no page motion library",
+    "spacing": "Tailwind v4 defaults, shadcn radius 0.625rem",
+    "framework": "Next.js 16 App Router"
+  },
+  "preserve": ["shadcn tokens for the app shell", "Inter variable for existing UI components"],
+  "introduce": ["Console theme on the landing page", "Host Grotesk and Atkinson Hyperlegible Mono", "public / route"]
+}
