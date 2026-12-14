@@ -1,8 +1,3 @@
-/* Hallmark · shape: Workbench · genre: modern-minimal · theme: Console (deal 2/3, seed falcon-github-pull-request-1aec·846d8c6c·2026-12-13·r0) · job: sign up · draw: ea4ebb
- * hero: Banner · nav: floating pill · footer: colophon · imagery: product sample in review · signature: example diff with the commented line · console: graphite
- * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, banner type first so this is not the theme picture's stage hero */
-
 html {
   --font-display: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
